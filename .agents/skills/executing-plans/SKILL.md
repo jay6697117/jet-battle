@@ -18,14 +18,14 @@ Load plan, review critically, execute all tasks, report when complete.
 ### Step 1: Load and Review Plan
 1. Read plan file
 2. Review critically - identify any questions or concerns about the plan
-3. If concerns: Raise them with your human partner before starting
-4. If no concerns: Create TodoWrite and proceed
+3. Resolve concerns from available evidence. Ask only for a material missing decision or authorization, and continue independent authorized work.
+4. Track the task using the host-supported mechanism and proceed; an unavailable checklist tool is not a blocker.
 
 ### Step 2: Execute Tasks
 
 For each task:
 1. Mark as in_progress
-2. Follow each step exactly (plan has bite-sized steps)
+2. Follow the plan while adapting routine details to verified project state; explain material changes and preserve scope.
 3. Run verifications as specified
 4. Mark as completed
 
@@ -33,18 +33,16 @@ For each task:
 
 After all tasks complete and verified:
 - Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use superpowers:finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
+- Use superpowers:finishing-a-development-branch when branch integration is actually requested.
+- Complete relevant validation and report results. Merging, pushing, publishing, or discarding work requires authorization for that action; a local implementation task does not automatically require a branch-choice dialog.
 
 ## When to Stop and Ask for Help
 
-**STOP executing immediately when:**
-- Hit a blocker (missing dependency, test fails, instruction unclear)
-- Plan has critical gaps preventing starting
-- You don't understand an instruction
-- Verification fails repeatedly
+**Pause dependent work when:**
+- A material user decision, credential, external-state change, or required authorization is missing.
+- A critical plan gap cannot be resolved from available evidence.
 
-**Ask for clarification rather than guessing.**
+Diagnose missing dependencies and failing checks, repair in-scope problems, and re-verify. Stop an ineffective repeated attempt when no new evidence is available, but continue independent useful work or a justified safe alternative. Ask a focused question only for the actual unresolved dependency.
 
 ## When to Revisit Earlier Steps
 
@@ -52,19 +50,19 @@ After all tasks complete and verified:
 - Partner updates the plan based on your feedback
 - Fundamental approach needs rethinking
 
-**Don't force through blockers** - stop and ask.
+**Respect real blockers** - do not bypass safety, permissions, or missing product decisions; continue work that does not depend on them.
 
 ## Remember
 - Review plan critically first
-- Follow plan steps exactly
+- Preserve the plan's outcome and constraints while adapting routine implementation details to evidence
 - Don't skip verifications
 - Reference skills when plan says to
-- Stop when blocked, don't guess
-- Never start implementation on main/master branch without explicit user consent
+- Pause only blocked dependencies and resolve what can be determined locally
+- Follow the repository's branch and worktree requirements. Use isolation when needed and permitted; preserve existing changes and obtain authorization before destructive branch operations.
 
 ## Integration
 
 **Required workflow skills:**
-- **superpowers:using-git-worktrees** - REQUIRED: Set up isolated workspace before starting
+- **superpowers:using-git-worktrees** - Use when workspace isolation is needed and allowed; do not impose an extra setup gate on every local edit
 - **superpowers:writing-plans** - Creates the plan this skill executes
-- **superpowers:finishing-a-development-branch** - Complete development after all tasks
+- **superpowers:finishing-a-development-branch** - Use for requested branch integration after local work and verification

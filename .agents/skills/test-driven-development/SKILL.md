@@ -1,48 +1,17 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use a test-first loop for nontrivial behavior changes or when the user requests TDD. Preserve existing implementation and apply proportionate verification.
 ---
 
 # Test-Driven Development (TDD)
 
 ## Overview
 
-Write the test first. Watch it fail. Write minimal code to pass.
+Use test-first development to make intended behavior and regression coverage explicit. For nontrivial logic, prefer a failing behavioral test before the fix when practical.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
+Preserve valid existing work, including user and collaborator changes. If implementation already exists, add meaningful characterization or regression tests and verify their sensitivity using an isolated fixture or comparison when appropriate. Never delete or rewrite working code solely because the test was written later.
 
-**Violating the letter of the rules is violating the spirit of the rules.**
-
-## When to Use
-
-**Always:**
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
-
-**Exceptions (ask your human partner):**
-- Throwaway prototypes
-- Generated code
-- Configuration files
-
-Thinking "skip TDD just this once"? Stop. That's rationalization.
-
-## The Iron Law
-
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
-
-Write code before the test? Delete it. Start over.
-
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-
-Implement fresh from tests. Period.
+Use proportionate checks for low-impact text, generated files, or configuration changes; do not create tests that merely mirror the implementation. Respect an explicit user-requested test-first contract, and explain any actual limitation instead of concealing it.
 
 ## Red-Green-Refactor
 
@@ -112,7 +81,7 @@ Vague name, tests mock not code
 
 ### Verify RED - Watch It Fail
 
-**MANDATORY. Never skip.**
+For a test-first cycle, observe the expected behavioral failure before implementing the fix.
 
 ```bash
 npm test path/to/test.test.ts
@@ -123,7 +92,7 @@ Confirm:
 - Failure message is expected
 - Fails because feature missing (not typos)
 
-**Test passes?** You're testing existing behavior. Fix test.
+**Test passes?** Determine whether it is a characterization test for existing behavior or whether the regression condition is missing. Improve the assertion or fixture; do not delete implementation to manufacture a failure.
 
 **Test errors?** Fix error, re-run until it fails correctly.
 
@@ -180,7 +149,7 @@ Confirm:
 
 **Test fails?** Fix code, not test.
 
-**Other tests fail?** Fix now.
+**Other tests fail?** Diagnose whether the change caused them. Repair introduced regressions and report unrelated baseline failures without silently expanding scope.
 
 ### REFACTOR - Clean Up
 
@@ -203,89 +172,15 @@ Next failing test for next feature.
 | **Clear** | Name describes behavior | `test('test1')` |
 | **Shows intent** | Demonstrates desired API | Obscures what code should do |
 
-## Why Order Matters
+## Verify behavior without discarding work
 
-**"I'll write tests after to verify it works"**
+Tests written before a fix make the missing behavior explicit. Tests added to existing code can still verify behavior when their assertions come from the requirement rather than copied implementation details.
 
-Tests written after code pass immediately. Passing immediately proves nothing:
-- Might test wrong thing
-- Might test implementation, not behavior
-- Might miss edge cases you forgot
-- You never saw it catch the bug
+For a regression, demonstrate sensitivity using the original bug input, an isolated baseline, or a meaningful counterexample when feasible. Preserve the current workspace and avoid destructive resets. Record whether the test was observed failing and what the passing run actually establishes.
 
-Test-first forces you to see the test fail, proving it actually tests something.
+Manual scenario checks can complement automation for visual and interaction behavior. Report their scope honestly; neither a passing unit test nor a screenshot alone proves every user workflow.
 
-**"I already manually tested all the edge cases"**
-
-Manual testing is ad-hoc. You think you tested everything but:
-- No record of what you tested
-- Can't re-run when code changes
-- Easy to forget cases under pressure
-- "It worked when I tried it" ≠ comprehensive
-
-Automated tests are systematic. They run the same way every time.
-
-**"Deleting X hours of work is wasteful"**
-
-Sunk cost fallacy. The time is already gone. Your choice now:
-- Delete and rewrite with TDD (X more hours, high confidence)
-- Keep it and add tests after (30 min, low confidence, likely bugs)
-
-The "waste" is keeping code you can't trust. Working code without real tests is technical debt.
-
-**"TDD is dogmatic, being pragmatic means adapting"**
-
-TDD IS pragmatic:
-- Finds bugs before commit (faster than debugging after)
-- Prevents regressions (tests catch breaks immediately)
-- Documents behavior (tests show how to use code)
-- Enables refactoring (change freely, tests catch breaks)
-
-"Pragmatic" shortcuts = debugging in production = slower.
-
-**"Tests after achieve the same goals - it's spirit not ritual"**
-
-No. Tests-after answer "What does this do?" Tests-first answer "What should this do?"
-
-Tests-after are biased by your implementation. You test what you built, not what's required. You verify remembered edge cases, not discovered ones.
-
-Tests-first force edge case discovery before implementing. Tests-after verify you remembered everything (you didn't).
-
-30 minutes of tests after ≠ TDD. You get coverage, lose proof tests work.
-
-## Common Rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-| "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
-| "Deleting X hours is wasteful" | Sunk cost fallacy. Keeping unverified code is technical debt. |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
-| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
-| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
-| "TDD will slow me down" | TDD faster than debugging. Pragmatic = test-first. |
-| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
-| "Existing code has no tests" | You're improving it. Add tests for existing code. |
-
-## Red Flags - STOP and Start Over
-
-- Code before test
-- Test after implementation
-- Test passes immediately
-- Can't explain why test failed
-- Tests added "later"
-- Rationalizing "just this once"
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "Keep as reference" or "adapt existing code"
-- "Already spent X hours, deleting is wasteful"
-- "TDD is dogmatic, I'm being pragmatic"
-- "This is different because..."
-
-**All of these mean: Delete code. Start over with TDD.**
+If the test setup is difficult, inspect existing test patterns and dependencies, simplify the fixture, or use an appropriate integration check. Ask the user only for a material unresolved behavior or authorization decision.
 
 ## Example: Bug Fix
 
@@ -328,31 +223,15 @@ Extract validation for multiple fields if needed.
 
 Before marking work complete:
 
-- [ ] Every new function/method has a test
-- [ ] Watched each test fail before implementing
-- [ ] Each test failed for expected reason (feature missing, not typo)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
-- [ ] Output pristine (no errors, warnings)
-- [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
-
-Can't check all boxes? You skipped TDD. Start over.
-
-## When Stuck
-
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify design. |
+- Verify the requested behavior and relevant edge cases with appropriate tests or scenario checks.
+- For a test-first regression, record the expected failure and the subsequent passing result; for existing implementation, state how test sensitivity was assessed.
+- Run the relevant checks and repair regressions introduced by the change.
+- Preserve existing work and disclose baseline failures, unavailable checks, and actual coverage.
+- Avoid tests that merely assert mock calls or duplicate implementation wording without proving behavior.
 
 ## Debugging Integration
 
-Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
-
-Never fix bugs without a test.
+For a behavioral bug, prefer a reproducible regression test, then apply the smallest sufficient fix and verify it. If automation is not suitable for the change, perform the appropriate check and explain its limits. A missing test-first sequence does not authorize deleting code or abandoning the requested repair.
 
 ## Testing Anti-Patterns
 
@@ -363,9 +242,4 @@ When adding mocks or test utilities, read @testing-anti-patterns.md to avoid com
 
 ## Final Rule
 
-```
-Production code → test exists and failed first
-Otherwise → not TDD
-```
-
-No exceptions without your human partner's permission.
+Preserve the user's work, verify the requested behavior with evidence, and use test-first development where it improves confidence or is explicitly required. Test order is not permission for destructive cleanup.

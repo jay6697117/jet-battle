@@ -5,9 +5,10 @@ Session Catchup Script for planning-with-files
 Analyzes the previous session to find unsynced context after the last
 planning file update. Designed to run on SessionStart.
 
-Usage: python3 session-catchup.py [project-path]
+Usage: python3 session-catchup.py [project-path] [--host files|codex|claude] [--session SESSION_ID]
 """
 
+import argparse
 import json
 import sys
 import os
@@ -139,30 +140,31 @@ def extract_messages_after(messages: List[Dict], after_line: int) -> List[Dict]:
 
 
 def main():
-    project_path = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project_path', nargs='?', default=os.getcwd())
+    parser.add_argument('--host', choices=('files', 'codex', 'claude'), default='files')
+    parser.add_argument('--session', help='Claude session ID already matched to the current task')
+    args = parser.parse_args()
+    project_path = str(Path(args.project_path).resolve())
+    records = [name for name in PLANNING_FILES if Path(project_path, name).is_file()]
+
+    if args.host != 'claude' or not args.session:
+        print('[planning-with-files] Use records matched to the current task.')
+        print('Available records: ' + (', '.join(records) if records else 'none'))
+        print('Transcript recovery skipped; Claude recovery requires --host claude --session SESSION_ID.')
+        return
+
+    if Path(args.session).name != args.session or args.session in ('.', '..'):
+        parser.error('--session must be a session ID, not a path')
+    if not records:
+        print('[planning-with-files] No task records found; establish the current task before transcript recovery.')
+        return
+
     project_dir = get_project_dir(project_path)
-
-    # Check if planning files exist (indicates active task)
-    has_planning_files = any(
-        Path(project_path, f).exists() for f in PLANNING_FILES
-    )
-
-    if not project_dir.exists():
-        # No previous sessions, nothing to catch up on
-        return
-
-    sessions = get_sessions_sorted(project_dir)
-    if len(sessions) < 1:
-        return
-
-    # Find a substantial previous session
-    target_session = None
-    for session in sessions:
-        if session.stat().st_size > 5000:
-            target_session = session
-            break
-
-    if not target_session:
+    session_id = args.session[:-6] if args.session.endswith('.jsonl') else args.session
+    target_session = project_dir / (session_id + '.jsonl')
+    if target_session.is_symlink() or not target_session.is_file():
+        print('[planning-with-files] Requested session is unavailable; continue from matching task records.')
         return
 
     messages = parse_session_messages(target_session)
@@ -198,9 +200,9 @@ def main():
                 print(f"  Tools: {', '.join(msg['tools'][:4])}")
 
     print("\n--- RECOMMENDED ---")
-    print("1. Run: git diff --stat")
-    print("2. Read: task_plan.md, progress.md, findings.md")
-    print("3. Update planning files based on above context")
+    print("1. Confirm this session and the planning records belong to the current task")
+    print("2. Read matching task records and inspect Git state only in a repository")
+    print("3. Reconcile confirmed evidence while preserving unrelated task history")
     print("4. Continue with task")
 
 
